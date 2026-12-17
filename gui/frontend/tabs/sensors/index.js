@@ -131,6 +131,20 @@ function removePanel(id) {
   renderHint();
 }
 
+/**
+ * Close every sensor panel and forget the selection of panels.
+ *
+ * Release each mounted panel's stream, viewer resources and DOM through the
+ * usual cleanup. Empty both panel lists so switching tabs cannot restore
+ * cleared panels, then show the empty-area hint. With no panels, this is harmless.
+ */
+function clearPanels() {
+  for (const panel of mounted) unmountPanel(panel);
+  mounted = [];
+  remembered.length = 0;
+  renderHint();
+}
+
 /** Show a hint in the panel area while no panel is open. */
 function renderHint() {
   const hint = panelHost.querySelector('.empty');
@@ -172,6 +186,7 @@ export default {
    *
    * Discovery polls every three seconds and updates the list and every
    * panel's topic selector without disturbing running viewers.
+   * The toolbar lets the user add a panel or clear all panels and their streams.
    */
   mount(container) {
     listHost = h('div', {class: 'sensor-list', id: 'sensor-list'});
@@ -179,7 +194,9 @@ export default {
     const picker = h('select', {id: 'add-viewer'}, Object.entries(VIEWERS).map(([id, entry]) => h('option', {value: id}, entry.label)));
     container.append(h('div', {class: 'view'},
       h('div', {class: 'sidebar column'},
-        h('div', {class: 'toolbar'}, picker, h('button', {class: 'action', id: 'add-panel', onclick: () => addPanel(picker.value)}, 'Add panel')),
+        h('div', {class: 'toolbar'}, picker,
+          h('button', {class: 'action', id: 'add-panel', onclick: () => addPanel(picker.value)}, 'Add panel'),
+          h('button', {class: 'action', id: 'clear-panels', onclick: clearPanels}, 'Clear Panels')),
         listHost),
       panelHost));
     mounted = [];
